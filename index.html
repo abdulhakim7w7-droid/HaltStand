@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Halt stand!</title>
+<meta name="description" content="Halt stand! Baue den höchsten Turm und überstehe Erdbeben, Stürme und fallende Kühe. 3D-Physikspiel im Browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+<canvas id="cv" aria-label="Baufeld" data-a="1" data-i="Baufeld|Building field|ساحة البناء"></canvas>
+
+<button id="purse" aria-label="Shop öffnen" data-a="1" data-i="Shop öffnen|Open shop|افتح المتجر" hidden><span class="coin">0</span><span class="gem gems">0</span></button>
+<div id="hud" hidden><div id="chips"></div>
+  <div id="mid"><div id="clock" class="num">90</div><div class="pill" id="wallet"><span class="coin">0</span> <span class="gem gems">0</span><small></small></div><div class="pill" id="ev" hidden></div></div></div>
+<div id="tags"></div>
+<div id="tools" hidden>
+  <button id="mute" aria-label="Ton" data-a="1" data-i="Ton|Sound|الصوت" aria-pressed="false"></button>
+  <button id="quit" aria-label="Zurück zum Menü" data-a="1" data-i="Zurück zum Menü|Back to menu|رجوع للقائمة" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button id="quip" aria-label="Zuruf schicken" data-a="1" data-i="Zuruf schicken|Send a shout|ابعث كلمة" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 5h16v11h-9l-5 4v-4H4z"/><path d="M8 10.500h8" stroke-linecap="round"/></svg></button>
+</div>
+<div id="quips" hidden></div>
+<div id="kit" role="group" aria-label="Deine Tools" data-a="1" data-i="Deine Tools|Your tools|أدواتك" hidden></div>
+<div id="toast" role="status"></div>
+
+<div id="tray" hidden>
+  <div id="mats"></div>
+  <div id="picks"><div id="shapes"></div><button id="rot"></button></div>
+  <div id="foot"><div id="cash"><span></span><div><i></i></div></div><button class="go" id="done" data-i="Fertig!|Done!|خلصت!">Fertig!</button></div>
+</div>
+
+<div id="menu" hidden>
+  <header><h1 data-i="Halt stand!|Hold It!|اصمد!">Halt stand!</h1><p data-i="Bau den höchsten Turm, der stehen bleibt|Build the tallest tower that survives|ابنِ أعلى برج، وخلّيه يصمد">Bau den höchsten Turm, der stehen bleibt</p></header>
+  <footer>
+    <div class="rank" id="rank"></div>
+    <button class="alt" id="gift" hidden></button>
+    <div class="two"><button class="go" id="toAdv"><span data-i="Abenteuer|Adventure|مغامرة">Abenteuer</span><small id="advS"></small></button><button class="go" id="net" data-i="Online mit Freunden|Online with friends|أونلاين مع أصحابك">Online mit Freunden</button></div>
+    <div class="two"><button class="alt" id="solo" data-i="Gegen Bots|Against bots|ضد البوتات">Gegen Bots</button><button class="alt" id="duo" data-i="Ein Gerät|One device|على نفس الجهاز">Ein Gerät</button></div>
+    <div id="langs" class="seg" role="radiogroup" aria-label="Sprache / Language"><button role="radio" lang="de">Deutsch</button><button role="radio" lang="en">English</button><button role="radio" lang="ar">العربية</button></div>
+    <button class="soft" id="toShop" data-i="Shop und Ziele|Shop and goals|المتجر والمهمات">Shop und Ziele</button>
+  </footer>
+</div>
+<div id="veil" hidden><div id="card" role="dialog" aria-live="polite"></div></div>
+
+<section id="adv" hidden aria-label="Abenteuer" data-a="1" data-i="Abenteuer|Adventure|مغامرة">
+  <header><h2 data-i="Abenteuer|Adventure|مغامرة">Abenteuer</h2><b class="stars"><i class="on"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800 5.700 21.400l1.500-7.100L1.800 9.400 9 8.600z"/></svg></i><span id="advN">0/90</span></b><button id="advX" aria-label="Zurück zum Menü" data-a="1" data-i="Zurück zum Menü|Back to menu|رجوع للقائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div id="advList"></div>
+</section>
+<button id="cine" hidden><b id="cineT"></b><span data-i="Tippen zum Überspringen|Tap to skip|المس للتخطي">Tippen zum Überspringen</span></button>
+<section id="shop" hidden aria-label="Shop" data-a="1" data-i="Shop|Shop|المتجر">
+  <header><h2 data-i="Shop|Shop|المتجر">Shop</h2><b class="gem gems">0</b><b class="coin" id="bal">0</b><button id="shut" aria-label="Shop schließen" data-a="1" data-i="Shop schließen|Close shop|سكّر المتجر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div id="tabs" role="tablist"></div>
+  <div id="goods"></div>
+  <div id="adbar"><button class="alt" id="watch">Werbung ansehen</button><small data-i="Testwerbung im Spiel, ohne echten Werbepartner|Test ad inside the game, no real advertiser|إعلان تجريبي داخل اللعبة، بدون معلن حقيقي">Testwerbung im Spiel, ohne echten Werbepartner</small></div>
+</section>
+<div id="ad" hidden><h2 data-i="Testwerbung|Test ad|إعلان تجريبي">Testwerbung</h2><svg viewBox="0 0 64 56" id="adpic"></svg><p data-i="Hier erscheint die echte Werbung, sobald das Spiel veröffentlicht ist.|The real ad goes here once the game is released.|هون رح يكون مكان الإعلان الحقيقي لما تنشر اللعبة.">Hier erscheint die echte Werbung, sobald das Spiel veröffentlicht ist.</p><div class="num" id="adn">5</div></div>
+<div id="load"><h1>Halt stand!</h1><p>Inseln und Materialien werden geladen…</p><div><i></i></div></div>
+</div>
+
+<script src="lib/matter.min.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="js/online.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
